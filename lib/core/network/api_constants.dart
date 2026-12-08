@@ -21,8 +21,12 @@ abstract final class ApiConstants {
 
   // Verified MyQuran API v3 endpoints
   static const String calendarTodayEndpoint = '/cal/today';
+  static const String quranSurahsEndpoint = '/quran';
   static const String quranRandomEndpoint = '/quran/random';
   static const String hadithEncRandomEndpoint = '/hadis/enc/random';
+
+  static String quranSurahDetailEndpoint(int surahNumber) =>
+      '/quran/$surahNumber';
 
   static String prayerScheduleTodayEndpoint(String cityId) =>
       '/sholat/jadwal/$cityId/today';

@@ -7,13 +7,26 @@ import 'package:waqod/features/home/data/repositories/home_repository_impl.dart'
 import 'package:waqod/features/home/domain/entities/home_dashboard.dart';
 import 'package:waqod/features/home/domain/repositories/home_repository.dart';
 import 'package:waqod/features/home/domain/usecases/get_home_dashboard_usecase.dart';
+import 'package:waqod/features/quran/presentation/providers/quran_providers.dart';
 
 final homeRemoteDataSourceProvider = Provider<HomeRemoteDataSource>((ref) {
   return HomeRemoteDataSource(ref.watch(dioClientProvider));
 });
 
 final homeRepositoryProvider = Provider<HomeRepository>((ref) {
-  return HomeRepositoryImpl(ref.watch(homeRemoteDataSourceProvider));
+  return HomeRepositoryImpl(
+    ref.watch(homeRemoteDataSourceProvider),
+    loadContinueReading: () async {
+      final last =
+          await ref.read(quranRepositoryProvider).getLastReadingPosition();
+      if (last == null) return null;
+      return ContinueReadingSummary(
+        surahNumber: last.surahNumber,
+        surahName: last.surahName,
+        ayahNumber: last.ayahNumber,
+      );
+    },
+  );
 });
 
 final getHomeDashboardUseCaseProvider = Provider<GetHomeDashboardUseCase>((ref) {

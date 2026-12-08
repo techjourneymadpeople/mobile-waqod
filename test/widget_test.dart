@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:waqod/app/app.dart';
 import 'package:waqod/app/theme/app_colors.dart';
 import 'package:waqod/app/theme/app_theme.dart';
 import 'package:waqod/core/network/api_result.dart';
+import 'package:waqod/core/services/preferences_service.dart';
 import 'package:waqod/features/home/domain/entities/home_dashboard.dart';
 import 'package:waqod/features/home/domain/repositories/home_repository.dart';
 import 'package:waqod/features/home/presentation/providers/home_dashboard_provider.dart';
+import 'package:waqod/features/quran/domain/entities/quran_reading_state.dart';
+import 'package:waqod/features/quran/domain/entities/surah.dart';
+import 'package:waqod/features/quran/domain/repositories/quran_repository.dart';
+import 'package:waqod/features/quran/presentation/providers/quran_providers.dart';
 
 class _StubHomeRepository implements HomeRepository {
   @override
@@ -29,7 +35,78 @@ class _StubHomeRepository implements HomeRepository {
   }
 }
 
+class _StubQuranRepository implements QuranRepository {
+  @override
+  Future<ApiResult<List<SurahSummary>>> getSurahs() async {
+    return const ApiSuccess([
+      SurahSummary(
+        number: 1,
+        name: 'Al-Fatihah',
+        nameLatin: 'Al-Fatihah',
+        numberOfAyahs: 7,
+        translation: 'Pembukaan',
+        revelation: 'Makkiyah',
+        description: 'Pembukaan',
+      ),
+    ]);
+  }
+
+  @override
+  Future<ApiResult<SurahDetail>> getSurahDetail(int surahNumber) async {
+    return const ApiSuccess(
+      SurahDetail(
+        number: 1,
+        name: 'Al-Fatihah',
+        nameLatin: 'Al-Fatihah',
+        nameArabic: 'الفاتحة',
+        numberOfAyahs: 7,
+        translation: 'Pembukaan',
+        revelation: 'Makkiyah',
+        description: 'Pembukaan',
+        ayahs: [],
+      ),
+    );
+  }
+
+  @override
+  Future<List<AyahBookmark>> getBookmarks() async => const [];
+
+  @override
+  Future<void> toggleBookmark(AyahBookmark bookmark) async {}
+
+  @override
+  Future<List<ReadingHistoryEntry>> getReadingHistory() async => const [];
+
+  @override
+  Future<ReadingHistoryEntry?> getLastReadingPosition() async => null;
+
+  @override
+  Future<void> saveReadingPosition(ReadingHistoryEntry entry) async {}
+
+  @override
+  Future<QuranTypographySettings> getTypographySettings() async =>
+      const QuranTypographySettings();
+
+  @override
+  Future<void> saveTypographySettings(
+    QuranTypographySettings settings,
+  ) async {}
+}
+
 void main() {
+  late SharedPreferences prefs;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+  });
+
+  List<Override> buildOverrides() => [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        homeRepositoryProvider.overrideWithValue(_StubHomeRepository()),
+        quranRepositoryProvider.overrideWithValue(_StubQuranRepository()),
+      ];
+
   group('WaqodApp Shell & Navigation Regression', () {
     testWidgets('renders 5 bottom navigation destinations and switches tabs',
         (tester) async {
@@ -40,9 +117,7 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            homeRepositoryProvider.overrideWithValue(_StubHomeRepository()),
-          ],
+          overrides: buildOverrides(),
           child: const WaqodApp(),
         ),
       );
@@ -85,9 +160,7 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            homeRepositoryProvider.overrideWithValue(_StubHomeRepository()),
-          ],
+          overrides: buildOverrides(),
           child: const WaqodApp(),
         ),
       );
@@ -114,9 +187,7 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            homeRepositoryProvider.overrideWithValue(_StubHomeRepository()),
-          ],
+          overrides: buildOverrides(),
           child: const MediaQuery(
             data: MediaQueryData(
               size: Size(320, 640),
@@ -141,9 +212,7 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            homeRepositoryProvider.overrideWithValue(_StubHomeRepository()),
-          ],
+          overrides: buildOverrides(),
           child: const WaqodApp(),
         ),
       );
@@ -157,9 +226,7 @@ void main() {
     testWidgets('applies Light and Dark mode via themeModeProvider',
         (tester) async {
       final container = ProviderContainer(
-        overrides: [
-          homeRepositoryProvider.overrideWithValue(_StubHomeRepository()),
-        ],
+        overrides: buildOverrides(),
       );
       addTearDown(container.dispose);
 

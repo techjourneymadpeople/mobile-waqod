@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:waqod/features/home/presentation/pages/home_page.dart';
+import 'package:waqod/features/quran/presentation/pages/quran_page.dart';
+import 'package:waqod/features/quran/presentation/pages/surah_reader_page.dart';
 import 'package:waqod/shared/widgets/waqod_scaffold_shell.dart';
 import 'package:waqod/shared/widgets/waqod_state_view.dart';
 
@@ -13,6 +15,13 @@ abstract final class AppRoutes {
   static const String hadith = '/hadith';
   static const String calendar = '/calendar';
   static const String settings = '/settings';
+
+  static String quranSurah(int surahNumber, {int? ayah}) {
+    if (ayah != null) {
+      return '/quran/surah/$surahNumber?ayah=$ayah';
+    }
+    return '/quran/surah/$surahNumber';
+  }
 }
 
 /// Riverpod provider for the application [GoRouter].
@@ -42,10 +51,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.quran,
-                builder: (context, state) => const _ShellDestinationPage(
-                  destination: WaqodDestination.quran,
-                  description:
-                      'Daftar surah, Quran Reader, terjemahan, tafsir, dan bookmark ayat.',
+                builder: (context, state) => QuranPage(
+                  onOpenSurah: (surahNumber, {ayah}) => context.push(
+                    AppRoutes.quranSurah(surahNumber, ayah: ayah),
+                  ),
                 ),
               ),
             ],
@@ -87,6 +96,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/quran/surah/:surahNumber',
+        builder: (context, state) {
+          final surahNumber =
+              int.tryParse(state.pathParameters['surahNumber'] ?? '') ?? 1;
+          final initialAyah =
+              int.tryParse(state.uri.queryParameters['ayah'] ?? '');
+          return SurahReaderPage(
+            surahNumber: surahNumber,
+            initialAyah: initialAyah,
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.settings,

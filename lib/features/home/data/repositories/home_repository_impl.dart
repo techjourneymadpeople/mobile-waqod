@@ -6,9 +6,13 @@ import 'package:waqod/features/home/domain/repositories/home_repository.dart';
 
 /// Repository implementation aggregating Home Dashboard data from MyQuran API v3.
 class HomeRepositoryImpl implements HomeRepository {
-  const HomeRepositoryImpl(this._remoteDataSource);
+  const HomeRepositoryImpl(
+    this._remoteDataSource, {
+    this.loadContinueReading,
+  });
 
   final HomeRemoteDataSource _remoteDataSource;
+  final Future<ContinueReadingSummary?> Function()? loadContinueReading;
 
   @override
   Future<ApiResult<HomeDashboard>> fetchDashboard({
@@ -27,6 +31,7 @@ class HomeRepositoryImpl implements HomeRepository {
     final prayerResult = await prayerFuture;
     final ayahResult = await ayahFuture;
     final hadithResult = await hadithFuture;
+    final continueReading = await loadContinueReading?.call();
 
     final hijriDate = switch (hijriResult) {
       ApiSuccess(:final data) => data,
@@ -50,6 +55,7 @@ class HomeRepositoryImpl implements HomeRepository {
       prayerSummary: prayerSummary,
       dailyAyah: dailyAyah,
       dailyHadith: dailyHadith,
+      continueReading: continueReading,
     );
 
     if (dashboard.isEmpty) {

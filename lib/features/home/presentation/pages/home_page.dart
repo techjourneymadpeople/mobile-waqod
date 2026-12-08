@@ -113,7 +113,19 @@ class _HomeDashboardContent extends StatelessWidget {
               const SizedBox(height: AppSpacing.s12),
               ContinueReadingCard(
                 continueReading: dashboard.continueReading,
-                onOpenQuran: () => onNavigateToRoute(AppRoutes.quran),
+                onOpenQuran: () {
+                  final last = dashboard.continueReading;
+                  if (last != null) {
+                    onNavigateToRoute(
+                      AppRoutes.quranSurah(
+                        last.surahNumber,
+                        ayah: last.ayahNumber,
+                      ),
+                    );
+                  } else {
+                    onNavigateToRoute(AppRoutes.quran);
+                  }
+                },
               ),
               if (dashboard.dailyAyah != null) ...[
                 const SizedBox(height: AppSpacing.s12),
