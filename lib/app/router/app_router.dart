@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:waqod/features/hadith/presentation/pages/hadith_detail_page.dart';
+import 'package:waqod/features/hadith/presentation/pages/hadith_page.dart';
 import 'package:waqod/features/home/presentation/pages/home_page.dart';
 import 'package:waqod/features/prayer/presentation/pages/prayer_page.dart';
 import 'package:waqod/features/quran/presentation/pages/quran_page.dart';
@@ -23,6 +25,8 @@ abstract final class AppRoutes {
     }
     return '/quran/surah/$surahNumber';
   }
+
+  static String hadithDetail(int id) => '/hadith/$id';
 }
 
 /// Riverpod provider for the application [GoRouter].
@@ -72,10 +76,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.hadith,
-                builder: (context, state) => const _ShellDestinationPage(
-                  destination: WaqodDestination.hadith,
-                  description:
-                      'Eksplorasi koleksi hadis, pencarian, detail hadis, dan bookmark.',
+                builder: (context, state) => HadithPage(
+                  onOpenHadith: (id) =>
+                      context.push(AppRoutes.hadithDetail(id)),
                 ),
               ),
             ],
@@ -104,6 +107,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           return SurahReaderPage(
             surahNumber: surahNumber,
             initialAyah: initialAyah,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/hadith/:id',
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 1;
+          return HadithDetailPage(
+            hadithId: id,
+            onNavigateHadith: (nextId) =>
+                context.pushReplacement(AppRoutes.hadithDetail(nextId)),
           );
         },
       ),

@@ -24,7 +24,13 @@ abstract final class ApiConstants {
   static const String quranSurahsEndpoint = '/quran';
   static const String quranRandomEndpoint = '/quran/random';
   static const String hadithEncRandomEndpoint = '/hadis/enc/random';
+  static const String hadithExploreEndpoint = '/hadis/enc/explore';
   static const String prayerCitiesAllEndpoint = '/sholat/kabkota/semua';
+
+  static String hadithShowEndpoint(int id) => '/hadis/enc/show/$id';
+
+  static String hadithSearchEndpoint(String keyword) =>
+      '/hadis/enc/cari/${Uri.encodeComponent(keyword)}';
 
   static String quranSurahDetailEndpoint(int surahNumber) =>
       '/quran/$surahNumber';
