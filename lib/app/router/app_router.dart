@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:waqod/features/hadith/presentation/pages/hadith_detail_page.dart';
@@ -9,6 +8,7 @@ import 'package:waqod/features/offline_content/presentation/pages/offline_conten
 import 'package:waqod/features/prayer/presentation/pages/prayer_page.dart';
 import 'package:waqod/features/quran/presentation/pages/quran_page.dart';
 import 'package:waqod/features/quran/presentation/pages/surah_reader_page.dart';
+import 'package:waqod/features/settings/presentation/pages/settings_page.dart';
 import 'package:waqod/shared/widgets/waqod_scaffold_shell.dart';
 
 /// Named route paths for Waqod navigation.
@@ -125,33 +125,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.settings,
-        builder: (context, state) => const _SettingsPlaceholderPage(),
+        builder: (context, state) => SettingsPage(
+          onOpenOfflineContent: () => context.push(AppRoutes.offlineContent),
+          onOpenPrayer: () => context.go(AppRoutes.prayer),
+        ),
       ),
     ],
   );
 });
-
-class _SettingsPlaceholderPage extends StatelessWidget {
-  const _SettingsPlaceholderPage();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Pengaturan'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          ListTile(
-            leading: const Icon(Icons.download_for_offline_outlined),
-            title: const Text('Konten Offline'),
-            subtitle: const Text('Kelola unduhan Al-Qur\'an & Hadis offline'),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => context.push(AppRoutes.offlineContent),
-          ),
-        ],
-      ),
-    );
-  }
-}

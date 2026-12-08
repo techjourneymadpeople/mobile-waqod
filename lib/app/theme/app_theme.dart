@@ -1,17 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:waqod/app/theme/app_colors.dart';
 import 'package:waqod/app/theme/app_radius.dart';
 import 'package:waqod/app/theme/app_spacing.dart';
 import 'package:waqod/app/theme/app_typography.dart';
+import 'package:waqod/core/services/preferences_service.dart';
 
-/// Holds the active [ThemeMode] for the application.
+/// Holds the active [ThemeMode] for the application with optional persistence.
 class ThemeModeNotifier extends Notifier<ThemeMode> {
-  @override
-  ThemeMode build() => ThemeMode.system;
+  static const String _themeModeKey = 'waqod_theme_mode';
 
-  void setThemeMode(ThemeMode mode) {
+  SharedPreferences? _tryReadPrefs() {
+    try {
+      return ref.read(sharedPreferencesProvider);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  ThemeMode build() {
+    final prefs = _tryReadPrefs();
+    final saved = prefs?.getString(_themeModeKey);
+    return ThemeMode.values.firstWhere(
+      (mode) => mode.name == saved,
+      orElse: () => ThemeMode.system,
+    );
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
     state = mode;
+    final prefs = _tryReadPrefs();
+    await prefs?.setString(_themeModeKey, mode.name);
   }
 }
 
