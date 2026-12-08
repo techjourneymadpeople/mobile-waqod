@@ -24,10 +24,17 @@ abstract final class ApiConstants {
   static const String quranSurahsEndpoint = '/quran';
   static const String quranRandomEndpoint = '/quran/random';
   static const String hadithEncRandomEndpoint = '/hadis/enc/random';
+  static const String prayerCitiesAllEndpoint = '/sholat/kabkota/semua';
 
   static String quranSurahDetailEndpoint(int surahNumber) =>
       '/quran/$surahNumber';
 
+  static String prayerCitySearchEndpoint(String keyword) =>
+      '/sholat/kabkota/cari/${Uri.encodeComponent(keyword)}';
+
   static String prayerScheduleTodayEndpoint(String cityId) =>
       '/sholat/jadwal/$cityId/today';
+
+  static String prayerSchedulePeriodEndpoint(String cityId, String period) =>
+      '/sholat/jadwal/$cityId/$period';
 }

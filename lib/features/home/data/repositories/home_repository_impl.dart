@@ -9,19 +9,22 @@ class HomeRepositoryImpl implements HomeRepository {
   const HomeRepositoryImpl(
     this._remoteDataSource, {
     this.loadContinueReading,
+    this.loadCityId,
   });
 
   final HomeRemoteDataSource _remoteDataSource;
   final Future<ContinueReadingSummary?> Function()? loadContinueReading;
+  final Future<String> Function()? loadCityId;
 
   @override
   Future<ApiResult<HomeDashboard>> fetchDashboard({
     required String cityId,
     DateTime? now,
   }) async {
+    final effectiveCityId = await loadCityId?.call() ?? cityId;
     final hijriFuture = _remoteDataSource.fetchHijriToday();
     final prayerFuture = _remoteDataSource.fetchPrayerSummaryToday(
-      cityId: cityId,
+      cityId: effectiveCityId,
       now: now,
     );
     final ayahFuture = _remoteDataSource.fetchDailyAyah();

@@ -7,6 +7,7 @@ import 'package:waqod/features/home/data/repositories/home_repository_impl.dart'
 import 'package:waqod/features/home/domain/entities/home_dashboard.dart';
 import 'package:waqod/features/home/domain/repositories/home_repository.dart';
 import 'package:waqod/features/home/domain/usecases/get_home_dashboard_usecase.dart';
+import 'package:waqod/features/prayer/presentation/providers/prayer_providers.dart';
 import 'package:waqod/features/quran/presentation/providers/quran_providers.dart';
 
 final homeRemoteDataSourceProvider = Provider<HomeRemoteDataSource>((ref) {
@@ -16,6 +17,10 @@ final homeRemoteDataSourceProvider = Provider<HomeRemoteDataSource>((ref) {
 final homeRepositoryProvider = Provider<HomeRepository>((ref) {
   return HomeRepositoryImpl(
     ref.watch(homeRemoteDataSourceProvider),
+    loadCityId: () async {
+      final city = await ref.read(prayerRepositoryProvider).getSelectedCity();
+      return city.id;
+    },
     loadContinueReading: () async {
       final last =
           await ref.read(quranRepositoryProvider).getLastReadingPosition();
