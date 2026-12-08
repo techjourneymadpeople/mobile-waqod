@@ -1,54 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:waqod/app/router/app_router.dart';
+import 'package:waqod/app/theme/app_theme.dart';
 
 /// Root widget for the Waqod application.
-///
-/// Phase 00 provides a minimal Material 3 baseline shell.
-/// Full design tokens, Light/Dark themes, and GoRouter navigation
-/// are scheduled for Phase 01.
-class WaqodApp extends StatelessWidget {
+class WaqodApp extends ConsumerWidget {
   const WaqodApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(appRouterProvider);
+    final themeMode = ref.watch(themeModeProvider);
+
+    return MaterialApp.router(
       title: 'Waqod',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF145A45)),
-      ),
-      home: const _PhaseZeroPlaceholderPage(),
-    );
-  }
-}
-
-class _PhaseZeroPlaceholderPage extends StatelessWidget {
-  const _PhaseZeroPlaceholderPage();
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Waqod',
-                style: textTheme.headlineLarge,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Your Daily Islamic Companion',
-                style: textTheme.bodyLarge,
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-      ),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: themeMode,
+      routerConfig: router,
     );
   }
 }

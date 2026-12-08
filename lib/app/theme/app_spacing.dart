@@ -1,0 +1,12 @@
+/// Spacing design tokens in logical pixels (dp).
+abstract final class AppSpacing {
+  static const double s4 = 4;
+  static const double s8 = 8;
+  static const double s12 = 12;
+  static const double s16 = 16;
+  static const double s24 = 24;
+  static const double s32 = 32;
+
+  /// Minimum interactive touch target size per accessibility requirements.
+  static const double minTouchTarget = 48;
+}
