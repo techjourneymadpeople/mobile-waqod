@@ -43,4 +43,10 @@ abstract final class ApiConstants {
 
   static String prayerSchedulePeriodEndpoint(String cityId, String period) =>
       '/sholat/jadwal/$cityId/$period';
+
+  static String calendarGregorianToHijriEndpoint(String yyyyMmDd) =>
+      '/cal/hijr/$yyyyMmDd';
+
+  static String calendarHijriToGregorianEndpoint(String yyyyMmDd) =>
+      '/cal/ce/$yyyyMmDd';
 }

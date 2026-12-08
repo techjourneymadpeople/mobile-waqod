@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:waqod/features/hadith/presentation/pages/hadith_detail_page.dart';
 import 'package:waqod/features/hadith/presentation/pages/hadith_page.dart';
+import 'package:waqod/features/hijri_calendar/presentation/pages/hijri_calendar_page.dart';
 import 'package:waqod/features/home/presentation/pages/home_page.dart';
 import 'package:waqod/features/prayer/presentation/pages/prayer_page.dart';
 import 'package:waqod/features/quran/presentation/pages/quran_page.dart';
@@ -87,11 +88,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.calendar,
-                builder: (context, state) => const _ShellDestinationPage(
-                  destination: WaqodDestination.calendar,
-                  description:
-                      'Kalender Hijriah bulanan, konversi tanggal, dan hari penting Islam.',
-                ),
+                builder: (context, state) => const HijriCalendarPage(),
               ),
             ],
           ),
@@ -128,25 +125,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
-
-class _ShellDestinationPage extends StatelessWidget {
-  const _ShellDestinationPage({
-    required this.destination,
-    required this.description,
-  });
-
-  final WaqodDestination destination;
-  final String description;
-
-  @override
-  Widget build(BuildContext context) {
-    return WaqodEmptyView(
-      icon: destination.icon,
-      title: destination.label,
-      message: description,
-    );
-  }
-}
 
 class _SettingsPlaceholderPage extends StatelessWidget {
   const _SettingsPlaceholderPage();
