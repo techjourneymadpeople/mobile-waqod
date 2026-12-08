@@ -125,6 +125,7 @@ abstract final class AppTheme {
   }) {
     return ThemeData(
       useMaterial3: true,
+      fontFamily: AppTypography.uiFontFamily,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: scaffoldBackgroundColor,
       textTheme: textTheme,

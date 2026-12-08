@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 /// UI typography and Quran Arabic typography are intentionally separated so
 /// Arabic mushaf font family and size can be configured independently in Phase 03.
 abstract final class AppTypography {
+  static const String uiFontFamily = 'PlusJakartaSans';
+  static const String quranFontFamily = 'ScheherazadeNew';
+
   static const double defaultQuranFontSize = 26;
   static const double minQuranFontSize = 18;
   static const double maxQuranFontSize = 44;
@@ -16,6 +19,7 @@ abstract final class AppTypography {
   }) {
     return TextTheme(
       displayLarge: TextStyle(
+        fontFamily: uiFontFamily,
         fontSize: 32,
         height: 1.25,
         fontWeight: FontWeight.w700,
@@ -23,6 +27,7 @@ abstract final class AppTypography {
         color: primaryTextColor,
       ),
       headlineLarge: TextStyle(
+        fontFamily: uiFontFamily,
         fontSize: 28,
         height: 1.28,
         fontWeight: FontWeight.w700,
@@ -30,36 +35,42 @@ abstract final class AppTypography {
         color: primaryTextColor,
       ),
       titleLarge: TextStyle(
+        fontFamily: uiFontFamily,
         fontSize: 22,
         height: 1.3,
         fontWeight: FontWeight.w600,
         color: primaryTextColor,
       ),
       titleMedium: TextStyle(
+        fontFamily: uiFontFamily,
         fontSize: 16,
         height: 1.35,
         fontWeight: FontWeight.w600,
         color: primaryTextColor,
       ),
       bodyLarge: TextStyle(
+        fontFamily: uiFontFamily,
         fontSize: 16,
         height: 1.5,
         fontWeight: FontWeight.w400,
         color: primaryTextColor,
       ),
       bodyMedium: TextStyle(
+        fontFamily: uiFontFamily,
         fontSize: 14,
         height: 1.5,
         fontWeight: FontWeight.w400,
         color: secondaryTextColor,
       ),
       labelLarge: TextStyle(
+        fontFamily: uiFontFamily,
         fontSize: 14,
         height: 1.25,
         fontWeight: FontWeight.w600,
         color: primaryTextColor,
       ),
       labelMedium: TextStyle(
+        fontFamily: uiFontFamily,
         fontSize: 12,
         height: 1.3,
         fontWeight: FontWeight.w500,
@@ -69,13 +80,10 @@ abstract final class AppTypography {
   }
 
   /// Dedicated style builder for Quranic Arabic text, separate from UI typography.
-  ///
-  /// A verified mushaf/Uthmani font family should be supplied once bundled
-  /// in the Quran module phase.
   static TextStyle quranTextStyle({
     required Color color,
     double fontSize = defaultQuranFontSize,
-    String? mushafFontFamily,
+    String mushafFontFamily = quranFontFamily,
   }) {
     return TextStyle(
       fontFamily: mushafFontFamily,

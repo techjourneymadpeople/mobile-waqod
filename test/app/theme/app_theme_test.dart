@@ -63,6 +63,7 @@ void main() {
       );
       expect(quranStyle.fontSize, 28);
       expect(quranStyle.height, 1.9);
+      expect(quranStyle.fontFamily, AppTypography.quranFontFamily);
     });
 
     test('themeModeProvider updates ThemeMode state', () {
