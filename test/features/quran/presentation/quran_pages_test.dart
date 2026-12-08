@@ -6,6 +6,7 @@ import 'package:waqod/app/theme/app_theme.dart';
 import 'package:waqod/core/errors/app_exception.dart';
 import 'package:waqod/core/network/api_result.dart';
 import 'package:waqod/core/services/preferences_service.dart';
+import 'package:waqod/features/audio/presentation/providers/audio_player_provider.dart';
 import 'package:waqod/features/quran/data/datasources/quran_local_datasource.dart';
 import 'package:waqod/features/quran/domain/entities/quran_reading_state.dart';
 import 'package:waqod/features/quran/domain/entities/surah.dart';
@@ -14,6 +15,8 @@ import 'package:waqod/features/quran/presentation/pages/quran_page.dart';
 import 'package:waqod/features/quran/presentation/pages/surah_reader_page.dart';
 import 'package:waqod/features/quran/presentation/providers/quran_providers.dart';
 import 'package:waqod/shared/widgets/waqod_state_view.dart';
+
+import '../../audio/presentation/audio_player_provider_test.dart';
 
 class _FakeQuranRepository implements QuranRepository {
   _FakeQuranRepository({
@@ -99,6 +102,7 @@ const _sampleDetail = SurahDetail(
       ayahNumber: 1,
       arabicText: 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ',
       translation: 'Dengan nama Allah Yang Maha Pengasih, Maha Penyayang.',
+      audioUrl: 'https://cdn.myquran.com/audio/ayah/001001.mp3',
       tafsir: TafsirContent(
         kemenagShort: 'Tafsir ringkas ayat 1.',
         quraish: 'Tafsir Quraish ayat 1.',
@@ -152,6 +156,32 @@ void main() {
 
       await tester.tap(find.text('Al-Baqarah'));
       expect(openedSurah, 2);
+    });
+
+    testWidgets('plays ayah audio and shows mini-player bar', (tester) async {
+      final fakeGateway = FakeAudioPlayerGateway();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            audioPlayerGatewayProvider.overrideWithValue(fakeGateway),
+            quranRepositoryProvider.overrideWithValue(
+              _FakeQuranRepository(local: local),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: const SurahReaderPage(surahNumber: 1),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Putar Audio Ayat'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Al-Fatihah • Ayat 1'), findsOneWidget);
+      expect(find.byTooltip('Jeda Audio Ayat'), findsOneWidget);
     });
 
     testWidgets('renders offline view on connection error', (tester) async {
@@ -257,6 +287,32 @@ void main() {
         find.text('Dengan nama Allah Yang Maha Pengasih, Maha Penyayang.'),
         findsNothing,
       );
+    });
+
+    testWidgets('plays ayah audio and shows mini-player bar', (tester) async {
+      final fakeGateway = FakeAudioPlayerGateway();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            audioPlayerGatewayProvider.overrideWithValue(fakeGateway),
+            quranRepositoryProvider.overrideWithValue(
+              _FakeQuranRepository(local: local),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: const SurahReaderPage(surahNumber: 1),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Putar Audio Ayat'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Al-Fatihah • Ayat 1'), findsOneWidget);
+      expect(find.byTooltip('Jeda Audio Ayat'), findsOneWidget);
     });
 
     testWidgets('renders offline view on connection error', (tester) async {

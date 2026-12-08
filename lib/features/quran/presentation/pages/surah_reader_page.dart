@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:waqod/app/theme/app_spacing.dart';
 import 'package:waqod/app/theme/app_typography.dart';
 import 'package:waqod/core/errors/app_exception.dart';
+import 'package:waqod/features/audio/domain/entities/audio_track.dart';
+import 'package:waqod/features/audio/presentation/providers/audio_player_provider.dart';
+import 'package:waqod/features/audio/presentation/widgets/quran_audio_player_bar.dart';
 import 'package:waqod/features/home/presentation/providers/home_dashboard_provider.dart';
 import 'package:waqod/features/quran/domain/entities/quran_reading_state.dart';
 import 'package:waqod/features/quran/domain/entities/surah.dart';
@@ -14,7 +17,7 @@ import 'package:waqod/shared/widgets/waqod_state_view.dart';
 import 'package:waqod/shared/widgets/waqod_surface_card.dart';
 
 /// Quran Reader page displaying a Surah's Ayahs, translation, tafsir,
-/// bookmarking, reading position tracking, and Arabic typography settings.
+/// bookmarking, reading position tracking, audio playback, and typography settings.
 class SurahReaderPage extends ConsumerWidget {
   const SurahReaderPage({
     super.key,
@@ -32,6 +35,7 @@ class SurahReaderPage extends ConsumerWidget {
         const QuranTypographySettings();
     final bookmarks = ref.watch(quranBookmarksProvider).valueOrNull ?? const [];
     final history = ref.watch(quranHistoryProvider).valueOrNull ?? const [];
+    final audioState = ref.watch(audioPlayerProvider);
 
     final bookmarkedKeys = bookmarks.map((b) => b.key).toSet();
     final lastReadForSurah = history
@@ -59,6 +63,7 @@ class SurahReaderPage extends ConsumerWidget {
           const SizedBox(width: AppSpacing.s4),
         ],
       ),
+      bottomNavigationBar: const QuranAudioPlayerBar(),
       body: detailAsync.when(
         loading: () => const WaqodLoadingView(message: 'Memuat ayat...'),
         error: (error, _) {
@@ -88,6 +93,9 @@ class SurahReaderPage extends ConsumerWidget {
             typography: typography,
             bookmarkedKeys: bookmarkedKeys,
             lastReadAyah: lastReadForSurah ?? initialAyah,
+            audioState: audioState,
+            onPlayAyah: (ayah) => _playFromAyah(ref, detail, ayah),
+            onPlaySurah: () => _playFromAyah(ref, detail, detail.ayahs.first),
             onToggleBookmark: (ayah) => ref
                 .read(quranBookmarksProvider.notifier)
                 .toggle(
@@ -133,6 +141,43 @@ class SurahReaderPage extends ConsumerWidget {
       ),
     );
   }
+
+  void _playFromAyah(WidgetRef ref, SurahDetail detail, Ayah targetAyah) {
+    final audioController = ref.read(audioPlayerProvider.notifier);
+    final currentTrack = ref.read(audioPlayerProvider).currentTrack;
+
+    if (currentTrack != null &&
+        currentTrack.surahNumber == detail.number &&
+        currentTrack.ayahNumber == targetAyah.ayahNumber) {
+      audioController.togglePlayPause();
+      return;
+    }
+
+    final playableAyahs = detail.ayahs
+        .where((a) => a.audioUrl != null && a.audioUrl!.isNotEmpty)
+        .toList();
+    if (playableAyahs.isEmpty) return;
+
+    final tracks = [
+      for (final ayah in playableAyahs)
+        AudioTrack(
+          id: '${detail.number}:${ayah.ayahNumber}',
+          title: '${detail.nameLatin} • Ayat ${ayah.ayahNumber}',
+          subtitle: 'Murottal Surah ${detail.nameLatin}',
+          url: ayah.audioUrl!,
+          surahNumber: detail.number,
+          ayahNumber: ayah.ayahNumber,
+        ),
+    ];
+
+    final initialIndex = playableAyahs.indexWhere(
+      (a) => a.ayahNumber == targetAyah.ayahNumber,
+    );
+    audioController.playQueue(
+      tracks,
+      initialIndex: initialIndex >= 0 ? initialIndex : 0,
+    );
+  }
 }
 
 class _SurahReaderBody extends StatelessWidget {
@@ -141,6 +186,9 @@ class _SurahReaderBody extends StatelessWidget {
     required this.typography,
     required this.bookmarkedKeys,
     required this.lastReadAyah,
+    required this.audioState,
+    required this.onPlayAyah,
+    required this.onPlaySurah,
     required this.onToggleBookmark,
     required this.onMarkLastRead,
     required this.onOpenTafsir,
@@ -150,6 +198,9 @@ class _SurahReaderBody extends StatelessWidget {
   final QuranTypographySettings typography;
   final Set<String> bookmarkedKeys;
   final int? lastReadAyah;
+  final AudioPlayerState audioState;
+  final ValueChanged<Ayah> onPlayAyah;
+  final VoidCallback onPlaySurah;
   final ValueChanged<Ayah> onToggleBookmark;
   final ValueChanged<Ayah> onMarkLastRead;
   final ValueChanged<Ayah> onOpenTafsir;
@@ -159,6 +210,9 @@ class _SurahReaderBody extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final colorScheme = Theme.of(context).colorScheme;
     final showBismillah = detail.number != 1 && detail.number != 9;
+    final hasAnyAudio = detail.ayahs.any(
+      (a) => a.audioUrl != null && a.audioUrl!.isNotEmpty,
+    );
 
     return Align(
       alignment: Alignment.topCenter,
@@ -196,6 +250,14 @@ class _SurahReaderBody extends StatelessWidget {
                       style: textTheme.bodyMedium,
                       textAlign: TextAlign.center,
                     ),
+                    if (hasAnyAudio) ...[
+                      const SizedBox(height: AppSpacing.s12),
+                      OutlinedButton.icon(
+                        onPressed: onPlaySurah,
+                        icon: const Icon(Icons.play_arrow_rounded),
+                        label: const Text('Putar Murottal'),
+                      ),
+                    ],
                     if (showBismillah) ...[
                       const SizedBox(height: AppSpacing.s16),
                       const Divider(),
@@ -217,12 +279,21 @@ class _SurahReaderBody extends StatelessWidget {
 
             final ayah = detail.ayahs[index - 1];
             final key = '${ayah.surahNumber}:${ayah.ayahNumber}';
+            final isPlayingAyah =
+                audioState.status == AudioPlaybackStatus.playing &&
+                    audioState.currentTrack?.surahNumber == detail.number &&
+                    audioState.currentTrack?.ayahNumber == ayah.ayahNumber;
+
             return AyahTile(
               ayah: ayah,
               arabicFontSize: typography.arabicFontSize,
               showTranslation: typography.showTranslation,
               isBookmarked: bookmarkedKeys.contains(key),
               isLastRead: lastReadAyah == ayah.ayahNumber,
+              isPlaying: isPlayingAyah,
+              onPlayAudio: (ayah.audioUrl != null && ayah.audioUrl!.isNotEmpty)
+                  ? () => onPlayAyah(ayah)
+                  : null,
               onToggleBookmark: () => onToggleBookmark(ayah),
               onMarkLastRead: () => onMarkLastRead(ayah),
               onOpenTafsir: () => onOpenTafsir(ayah),

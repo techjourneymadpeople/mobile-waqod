@@ -18,6 +18,8 @@ class AyahTile extends StatelessWidget {
     required this.onToggleBookmark,
     required this.onMarkLastRead,
     required this.onOpenTafsir,
+    this.isPlaying = false,
+    this.onPlayAudio,
   });
 
   final Ayah ayah;
@@ -28,6 +30,8 @@ class AyahTile extends StatelessWidget {
   final VoidCallback onToggleBookmark;
   final VoidCallback onMarkLastRead;
   final VoidCallback onOpenTafsir;
+  final bool isPlaying;
+  final VoidCallback? onPlayAudio;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +74,17 @@ class AyahTile extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (onPlayAudio != null)
+                    IconButton(
+                      onPressed: onPlayAudio,
+                      tooltip: isPlaying ? 'Jeda Audio Ayat' : 'Putar Audio Ayat',
+                      icon: Icon(
+                        isPlaying
+                            ? Icons.pause_circle_outline_rounded
+                            : Icons.play_circle_outline_rounded,
+                        color: isPlaying ? colorScheme.primary : null,
+                      ),
+                    ),
                   IconButton(
                     onPressed: onMarkLastRead,
                     tooltip: 'Tandai Terakhir Dibaca',
