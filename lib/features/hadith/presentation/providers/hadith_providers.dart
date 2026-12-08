@@ -7,6 +7,7 @@ import 'package:waqod/features/hadith/data/datasources/hadith_remote_datasource.
 import 'package:waqod/features/hadith/data/repositories/hadith_repository_impl.dart';
 import 'package:waqod/features/hadith/domain/entities/hadith.dart';
 import 'package:waqod/features/hadith/domain/repositories/hadith_repository.dart';
+import 'package:waqod/features/offline_content/presentation/providers/offline_content_providers.dart';
 
 final hadithRemoteDataSourceProvider = Provider<HadithRemoteDataSource>((ref) {
   return HadithRemoteDataSource(ref.watch(dioClientProvider));
@@ -17,9 +18,12 @@ final hadithLocalDataSourceProvider = Provider<HadithLocalDataSource>((ref) {
 });
 
 final hadithRepositoryProvider = Provider<HadithRepository>((ref) {
+  final offlineRepo = ref.watch(offlineContentRepositoryProvider);
   return HadithRepositoryImpl(
     ref.watch(hadithRemoteDataSourceProvider),
     ref.watch(hadithLocalDataSourceProvider),
+    readOfflineHadithPage: offlineRepo.readOfflineHadithPage,
+    readOfflineHadithDetail: offlineRepo.readOfflineHadithDetail,
   );
 });
 

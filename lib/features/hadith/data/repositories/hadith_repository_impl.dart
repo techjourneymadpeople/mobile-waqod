@@ -8,11 +8,16 @@ import 'package:waqod/features/hadith/domain/repositories/hadith_repository.dart
 class HadithRepositoryImpl implements HadithRepository {
   HadithRepositoryImpl(
     this._remoteDataSource,
-    this._localDataSource,
-  );
+    this._localDataSource, {
+    this.readOfflineHadithPage,
+    this.readOfflineHadithDetail,
+  });
 
   final HadithRemoteDataSource _remoteDataSource;
   final HadithLocalDataSource _localDataSource;
+  final Future<HadithPageResult?> Function({int page, int limit})?
+      readOfflineHadithPage;
+  final Future<Hadith?> Function(int id)? readOfflineHadithDetail;
 
   final Map<int, Hadith> _detailCache = {};
 
@@ -20,8 +25,14 @@ class HadithRepositoryImpl implements HadithRepository {
   Future<ApiResult<HadithPageResult>> exploreHadiths({
     int page = 1,
     int limit = 15,
-  }) =>
-      _remoteDataSource.exploreHadiths(page: page, limit: limit);
+  }) async {
+    final offline =
+        await readOfflineHadithPage?.call(page: page, limit: limit);
+    if (offline != null) {
+      return ApiSuccess<HadithPageResult>(offline);
+    }
+    return _remoteDataSource.exploreHadiths(page: page, limit: limit);
+  }
 
   @override
   Future<ApiResult<HadithPageResult>> searchHadiths({
@@ -40,6 +51,11 @@ class HadithRepositoryImpl implements HadithRepository {
     final cached = _detailCache[id];
     if (cached != null) {
       return ApiSuccess<Hadith>(cached);
+    }
+    final offline = await readOfflineHadithDetail?.call(id);
+    if (offline != null) {
+      _detailCache[id] = offline;
+      return ApiSuccess<Hadith>(offline);
     }
     final result = await _remoteDataSource.fetchHadithDetail(id);
     if (result case ApiSuccess(:final data)) {

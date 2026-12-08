@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:waqod/core/network/api_result.dart';
 import 'package:waqod/core/network/dio_client.dart';
 import 'package:waqod/core/services/preferences_service.dart';
+import 'package:waqod/features/offline_content/presentation/providers/offline_content_providers.dart';
 import 'package:waqod/features/quran/data/datasources/quran_local_datasource.dart';
 import 'package:waqod/features/quran/data/datasources/quran_remote_datasource.dart';
 import 'package:waqod/features/quran/data/repositories/quran_repository_impl.dart';
@@ -18,9 +19,12 @@ final quranLocalDataSourceProvider = Provider<QuranLocalDataSource>((ref) {
 });
 
 final quranRepositoryProvider = Provider<QuranRepository>((ref) {
+  final offlineRepo = ref.watch(offlineContentRepositoryProvider);
   return QuranRepositoryImpl(
     ref.watch(quranRemoteDataSourceProvider),
     ref.watch(quranLocalDataSourceProvider),
+    readOfflineSurahs: offlineRepo.readOfflineSurahs,
+    readOfflineSurahDetail: offlineRepo.readOfflineSurahDetail,
   );
 });
 

@@ -5,11 +5,11 @@ import 'package:waqod/features/hadith/presentation/pages/hadith_detail_page.dart
 import 'package:waqod/features/hadith/presentation/pages/hadith_page.dart';
 import 'package:waqod/features/hijri_calendar/presentation/pages/hijri_calendar_page.dart';
 import 'package:waqod/features/home/presentation/pages/home_page.dart';
+import 'package:waqod/features/offline_content/presentation/pages/offline_content_page.dart';
 import 'package:waqod/features/prayer/presentation/pages/prayer_page.dart';
 import 'package:waqod/features/quran/presentation/pages/quran_page.dart';
 import 'package:waqod/features/quran/presentation/pages/surah_reader_page.dart';
 import 'package:waqod/shared/widgets/waqod_scaffold_shell.dart';
-import 'package:waqod/shared/widgets/waqod_state_view.dart';
 
 /// Named route paths for Waqod navigation.
 abstract final class AppRoutes {
@@ -19,6 +19,7 @@ abstract final class AppRoutes {
   static const String hadith = '/hadith';
   static const String calendar = '/calendar';
   static const String settings = '/settings';
+  static const String offlineContent = '/offline-content';
 
   static String quranSurah(int surahNumber, {int? ayah}) {
     if (ayah != null) {
@@ -119,6 +120,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: AppRoutes.offlineContent,
+        builder: (context, state) => const OfflineContentPage(),
+      ),
+      GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const _SettingsPlaceholderPage(),
       ),
@@ -135,11 +140,17 @@ class _SettingsPlaceholderPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Pengaturan'),
       ),
-      body: const WaqodEmptyView(
-        icon: Icons.settings_outlined,
-        title: 'Pengaturan',
-        message:
-            'Tema, ukuran teks Al-Qur\'an, notifikasi salat, dan manajemen konten offline.',
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          ListTile(
+            leading: const Icon(Icons.download_for_offline_outlined),
+            title: const Text('Konten Offline'),
+            subtitle: const Text('Kelola unduhan Al-Qur\'an & Hadis offline'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.push(AppRoutes.offlineContent),
+          ),
+        ],
       ),
     );
   }

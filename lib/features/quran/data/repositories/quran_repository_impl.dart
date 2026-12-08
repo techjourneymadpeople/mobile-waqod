@@ -10,11 +10,15 @@ import 'package:waqod/features/quran/domain/repositories/quran_repository.dart';
 class QuranRepositoryImpl implements QuranRepository {
   QuranRepositoryImpl(
     this._remoteDataSource,
-    this._localDataSource,
-  );
+    this._localDataSource, {
+    this.readOfflineSurahs,
+    this.readOfflineSurahDetail,
+  });
 
   final QuranRemoteDataSource _remoteDataSource;
   final QuranLocalDataSource _localDataSource;
+  final Future<List<SurahSummary>?> Function()? readOfflineSurahs;
+  final Future<SurahDetail?> Function(int surahNumber)? readOfflineSurahDetail;
 
   List<SurahSummary>? _cachedSurahs;
   final Map<int, SurahDetail> _cachedSurahDetails = {};
@@ -23,6 +27,11 @@ class QuranRepositoryImpl implements QuranRepository {
   Future<ApiResult<List<SurahSummary>>> getSurahs() async {
     if (_cachedSurahs != null) {
       return ApiSuccess<List<SurahSummary>>(_cachedSurahs!);
+    }
+    final offline = await readOfflineSurahs?.call();
+    if (offline != null && offline.isNotEmpty) {
+      _cachedSurahs = offline;
+      return ApiSuccess<List<SurahSummary>>(offline);
     }
     final result = await _remoteDataSource.fetchSurahs();
     if (result case ApiSuccess(:final data)) {
@@ -36,6 +45,11 @@ class QuranRepositoryImpl implements QuranRepository {
     final cached = _cachedSurahDetails[surahNumber];
     if (cached != null) {
       return ApiSuccess<SurahDetail>(cached);
+    }
+    final offline = await readOfflineSurahDetail?.call(surahNumber);
+    if (offline != null) {
+      _cachedSurahDetails[surahNumber] = offline;
+      return ApiSuccess<SurahDetail>(offline);
     }
     final result = await _remoteDataSource.fetchSurahDetail(surahNumber);
     if (result case ApiSuccess(:final data)) {
