@@ -1,7 +1,7 @@
 /// Centralized environment and API configuration for MyQuran API v3.
 ///
-/// Endpoints are intentionally omitted until verified against the official
-/// documentation at [apiDocsUrl].
+/// All endpoint paths below are verified against the official OpenAPI spec
+/// at [apiDocsUrl].
 abstract final class ApiConstants {
   /// Base URL for MyQuran API v3, overridable via `--dart-define=MYQURAN_BASE_URL=...`.
   static const String baseUrl = String.fromEnvironment(
@@ -15,4 +15,15 @@ abstract final class ApiConstants {
   static const Duration connectTimeout = Duration(seconds: 15);
   static const Duration receiveTimeout = Duration(seconds: 15);
   static const Duration sendTimeout = Duration(seconds: 15);
+
+  /// Default city ID (KOTA JAKARTA) used before user selects a custom location.
+  static const String defaultCityId = '58a2fc6ed39fd083f55d4182bf88826d';
+
+  // Verified MyQuran API v3 endpoints
+  static const String calendarTodayEndpoint = '/cal/today';
+  static const String quranRandomEndpoint = '/quran/random';
+  static const String hadithEncRandomEndpoint = '/hadis/enc/random';
+
+  static String prayerScheduleTodayEndpoint(String cityId) =>
+      '/sholat/jadwal/$cityId/today';
 }

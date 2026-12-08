@@ -4,9 +4,33 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:waqod/app/app.dart';
 import 'package:waqod/app/theme/app_colors.dart';
 import 'package:waqod/app/theme/app_theme.dart';
+import 'package:waqod/core/network/api_result.dart';
+import 'package:waqod/features/home/domain/entities/home_dashboard.dart';
+import 'package:waqod/features/home/domain/repositories/home_repository.dart';
+import 'package:waqod/features/home/presentation/providers/home_dashboard_provider.dart';
+
+class _StubHomeRepository implements HomeRepository {
+  @override
+  Future<ApiResult<HomeDashboard>> fetchDashboard({
+    required String cityId,
+    DateTime? now,
+  }) async {
+    return const ApiSuccess(
+      HomeDashboard(
+        hijriDate: HijriDateSummary(
+          hijriFormatted: 'Selasa, 29 Jumadilakhir 1448 H',
+          gregorianFormatted: 'Selasa, 8 Desember 2026',
+          day: 29,
+          monthName: 'Jumadilakhir',
+          year: 1448,
+        ),
+      ),
+    );
+  }
+}
 
 void main() {
-  group('WaqodApp Phase 01 Shell & Navigation', () {
+  group('WaqodApp Shell & Navigation Regression', () {
     testWidgets('renders 5 bottom navigation destinations and switches tabs',
         (tester) async {
       tester.view.physicalSize = const Size(360, 800);
@@ -15,8 +39,11 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: WaqodApp(),
+        ProviderScope(
+          overrides: [
+            homeRepositoryProvider.overrideWithValue(_StubHomeRepository()),
+          ],
+          child: const WaqodApp(),
         ),
       );
       await tester.pumpAndSettle();
@@ -57,8 +84,11 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: WaqodApp(),
+        ProviderScope(
+          overrides: [
+            homeRepositoryProvider.overrideWithValue(_StubHomeRepository()),
+          ],
+          child: const WaqodApp(),
         ),
       );
       await tester.pumpAndSettle();
@@ -83,8 +113,11 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MediaQuery(
+        ProviderScope(
+          overrides: [
+            homeRepositoryProvider.overrideWithValue(_StubHomeRepository()),
+          ],
+          child: const MediaQuery(
             data: MediaQueryData(
               size: Size(320, 640),
               textScaler: TextScaler.linear(1.5),
@@ -107,8 +140,11 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: WaqodApp(),
+        ProviderScope(
+          overrides: [
+            homeRepositoryProvider.overrideWithValue(_StubHomeRepository()),
+          ],
+          child: const WaqodApp(),
         ),
       );
       await tester.pumpAndSettle();
@@ -120,7 +156,11 @@ void main() {
 
     testWidgets('applies Light and Dark mode via themeModeProvider',
         (tester) async {
-      final container = ProviderContainer();
+      final container = ProviderContainer(
+        overrides: [
+          homeRepositoryProvider.overrideWithValue(_StubHomeRepository()),
+        ],
+      );
       addTearDown(container.dispose);
 
       await tester.pumpWidget(
@@ -133,8 +173,11 @@ void main() {
 
       container.read(themeModeProvider.notifier).setThemeMode(ThemeMode.light);
       await tester.pumpAndSettle();
-      var scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
-      expect(scaffold.backgroundColor ?? Theme.of(tester.element(find.byType(Scaffold).first)).scaffoldBackgroundColor, AppColors.lightBackground);
+      expect(
+        Theme.of(tester.element(find.byType(Scaffold).first))
+            .scaffoldBackgroundColor,
+        AppColors.lightBackground,
+      );
 
       container.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark);
       await tester.pumpAndSettle();

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:waqod/features/home/presentation/pages/home_page.dart';
 import 'package:waqod/shared/widgets/waqod_scaffold_shell.dart';
 import 'package:waqod/shared/widgets/waqod_state_view.dart';
 
@@ -31,10 +32,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes.home,
-                builder: (context, state) => const _ShellDestinationPage(
-                  destination: WaqodDestination.home,
-                  description:
-                      'Ringkasan jadwal salat, tanggal Hijriah, lanjut baca, dan ayat harian.',
+                builder: (context, state) => HomePage(
+                  onNavigateToRoute: (route) => context.go(route),
                 ),
               ),
             ],
